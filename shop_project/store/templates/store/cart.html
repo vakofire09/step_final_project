@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-center text-light">🛒 Your Cart</h2>
+
+  {% if items %}
+    <div class="table-responsive shadow rounded" style="background-color: #1e1e1f; border: 2px solid #bebec2;">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr class="text-light" style="border-bottom: 2px solid #bebec2;">
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr class="text-light" style="border-bottom: 1px solid #bebec2;">
+              <!-- Product Image + Name + Rating -->
+              <td class="d-flex align-items-center">
+                {% if item.product.image %}
+                  <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                       style="width: 60px; height: 60px; object-fit: cover; margin-right: 10px;" class="rounded shadow-sm">
+                {% else %}
+                  <div style="width: 60px; height: 60px; background: #2a2a2b; margin-right:10px;" 
+                       class="rounded d-flex align-items-center justify-content-center text-muted">
+                    No Image
+                  </div>
+                {% endif %}
+                <div>
+                  <strong>{{ item.product.name }}</strong><br>
+                  <small>
+                    {% with rating=item.product.rating|floatformat:0 %}
+                      {% for i in "12345" %}
+                        {% if i|stringformat:"i" <= rating %}
+                          <span class="text-warning">&#9733;</span>
+                        {% else %}
+                          <span class="text-secondary">&#9733;</span>
+                        {% endif %}
+                      {% endfor %}
+                    {% endwith %}
+                    ({{ item.product.rating|floatformat:1 }}/5)
+                  </small>
+                </div>
+              </td>
+
+              <!-- Price -->
+              <td>${{ item.product.price }}</td>
+
+              <!-- Quantity with +/- -->
+              <td>
+                <div class="d-flex align-items-center">
+                  <form action="{% url 'cart_decrease' item.id %}" method="post" class="me-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-light">-</button>
+                  </form>
+                  <span class="mx-2">{{ item.quantity }}</span>
+                  <form action="{% url 'cart_increase' item.id %}" method="post" class="ms-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-light">+</button>
+                  </form>
+                </div>
+              </td>
+
+              <!-- Total -->
+              <td>${{ item.get_total_price }}</td>
+
+              <!-- Delete button -->
+              <td>
+                <form action="{% url 'cart_delete' item.id %}" method="post">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+
+          <!-- Cart Total -->
+          <tr>
+            <td colspan="3" class="text-end"><strong>Total:</strong></td>
+            <td colspan="2"><strong>${{ total }}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Proceed to Checkout Button -->
+    <div class="text-end mt-4">
+      <a href="{% url 'checkout' %}" class="btn btn-lg" 
+         style="background-color: #bebec2; color: #1e1e1f; font-weight: bold;">
+        <i class="bi bi-credit-card"></i> Proceed to Checkout
+      </a>
+    </div>
+
+  {% else %}
+    <div class="alert text-center mt-4" style="background-color: #1e1e1f; color: #bebec2; border: 2px solid #bebec2;">
+      Your cart is empty.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
